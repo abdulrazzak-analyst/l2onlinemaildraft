@@ -7,51 +7,77 @@
 <meta name="description" content="Create editable customer support email drafts in four formats.">
 <style>
 
-:root{color-scheme:dark;--ink:#f0fff6;--mute:#b4dcc6;--edge:rgba(130,255,184,.34);--field:rgba(0,30,18,.55);--glow:rgba(40,235,135,.45)}
+:root{
+ color-scheme:dark;
+ --ink:#f7f6ff;
+ --muted:#b9bdd5;
+ --edge:rgba(193,185,255,.2);
+ --field:rgba(9,12,29,.68);
+ --accent:#a99bff;
+ --accent-strong:#8d7cf4;
+ --cyan:#80dfea;
+ --glow:rgba(137,119,255,.3);
+}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.6 Poppins,sans-serif;
- background:radial-gradient(ellipse at 12% 10%,rgba(0,190,110,.42),transparent 42%),radial-gradient(ellipse at 90% 75%,rgba(20,150,95,.45),transparent 45%),linear-gradient(160deg,#064a30,#022a1b 55%,#011a11) fixed}
-header,main{position:relative;z-index:1;max-width:1080px;margin:auto;padding-left:20px;padding-right:20px}
-header{padding-top:40px;padding-bottom:24px}
-main{padding-bottom:48px}
-h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:0 0 6px;color:#fff;text-shadow:0 0 18px var(--glow),0 0 44px var(--glow)}
-header p{margin:0;color:var(--mute)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:22px;align-items:start}
-section{background:linear-gradient(145deg,rgba(120,255,185,.13),rgba(10,100,65,.18));border:1px solid var(--edge);border-radius:22px;padding:22px;scroll-margin-top:16px;
- -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
- box-shadow:0 0 34px rgba(40,235,135,.2),0 22px 55px rgba(0,0,0,.4),inset 0 1px rgba(220,255,235,.22)}
-h2{font-size:18px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--edge)}
-label{display:block;font-size:13px;font-weight:600;color:#d3f5e2;margin:0 0 15px}
-.row{display:grid;grid-template-columns:100px 1fr;gap:12px}
-input[type=text],select,textarea{display:block;width:100%;margin-top:6px;padding:11px 13px;font:400 14px/1.5 Poppins,sans-serif;color:#fff;background:var(--field);border:1px solid var(--edge);border-radius:12px}
-textarea{resize:vertical;min-height:88px}
-input::placeholder,textarea::placeholder{color:#93c4a9}
-select option{background:#04301f}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,#body:focus-visible,.rail a:focus-visible{outline:2px solid #8dffbd;outline-offset:2px;box-shadow:0 0 20px var(--glow)}
-.check{display:flex;gap:10px;align-items:center;font-weight:500}
-.check input{accent-color:#35d884;width:16px;height:16px}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ background:radial-gradient(ellipse at 12% 8%,rgba(102,82,205,.34),transparent 38%),radial-gradient(ellipse at 88% 12%,rgba(40,155,177,.2),transparent 34%),radial-gradient(ellipse at 55% 85%,rgba(106,72,171,.18),transparent 38%),linear-gradient(155deg,#121526,#0b1020 54%,#111027) fixed}
+header,main{position:relative;z-index:1;max-width:1180px;margin:auto;padding-left:24px;padding-right:24px}
+header{padding-top:34px;padding-bottom:30px}
+main{padding-bottom:56px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:46px}
+.brand{display:inline-flex;align-items:center;gap:11px;color:var(--ink);font-size:14px;font-weight:700;letter-spacing:.02em;text-decoration:none}
+.brand-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(255,255,255,.4);border-radius:13px;color:#101329;font-weight:800;background:linear-gradient(135deg,#c7bbff,#78dfea);box-shadow:0 6px 24px rgba(137,119,255,.22)}
+.ready-pill{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid var(--edge);border-radius:999px;background:rgba(255,255,255,.045);color:#d5d8ed;font-size:12px;backdrop-filter:blur(12px)}
+.ready-dot{width:7px;height:7px;border-radius:50%;background:#72e3b0;box-shadow:0 0 10px rgba(114,227,176,.7)}
+.hero-copy{max-width:760px}
+.eyebrow{margin:0 0 10px;color:var(--cyan);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.12;letter-spacing:-.045em;margin:0 0 12px;color:#fff;font-weight:750}
+h1 span{color:#c5bdff}
+header .hero-subtitle{margin:0;color:var(--muted);font-size:16px}
+.grid{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:22px;align-items:start}
+section{min-width:0;padding:26px;border:1px solid var(--edge);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(87,83,145,.07));scroll-margin-top:16px;
+ -webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%);
+ box-shadow:0 24px 65px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.14)}
+.section-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--edge)}
+.step-number{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:1px solid rgba(169,155,255,.3);border-radius:12px;background:rgba(169,155,255,.12);color:#c8beff;font-size:12px;font-weight:700}
+.section-head h2{margin:0;color:#f7f6ff;font-size:19px;line-height:1.35;letter-spacing:-.015em}
+.section-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
+label{display:block;margin:0 0 16px;color:#e1e2f2;font-size:13px;font-weight:600}
+.row{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px}
+input[type=text],select,textarea{display:block;width:100%;margin-top:7px;padding:12px 14px;border:1px solid rgba(193,185,255,.19);border-radius:13px;background:var(--field);color:#f8f7ff;font-family:inherit;font-size:14px;font-weight:400;line-height:1.5;transition:border-color .18s,background .18s,box-shadow .18s}
+textarea{resize:vertical;min-height:96px}
+input::placeholder,textarea::placeholder{color:#858da9}
+select option{background:#15182d;color:#f8f7ff}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,#body:focus-visible,.rail a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 4px rgba(128,223,234,.12)}
+.check{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:500}
+.check input{width:16px;height:16px;accent-color:var(--accent-strong)}
 [hidden]{display:none!important}
-button{font:600 13px Poppins,sans-serif;padding:12px 18px;border-radius:999px;border:1px solid rgba(190,255,218,.6);cursor:pointer;color:#012317;background:linear-gradient(100deg,#b8ffd6,#2fd582);box-shadow:0 0 22px var(--glow);transition:transform .15s,filter .15s}
-button:hover{filter:brightness(1.1);transform:translateY(-1px)}
-button.alt{background:rgba(120,255,185,.1);color:#d8ffe9;box-shadow:0 0 14px rgba(40,235,135,.2)}
-button:disabled{opacity:.5;cursor:wait;transform:none}
-#go{width:100%;margin-top:4px}
-#status{color:#a9f7c9;min-height:1.6em;margin-top:10px;font-size:13px}
-#body{margin-top:6px;min-height:380px;padding:18px;background:#f6fbf8;color:#10251b;border-radius:14px;font:400 10.5pt/1.55 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 0 24px rgba(40,235,135,.22)}
-#body:empty::before{content:"Your draft appears here. Create a draft, then edit or copy it.";color:#557064}
-#body a{color:#075caa;text-decoration:underline}
-#bodylabel{margin:0}
-.draft-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-small{display:block;font-size:12px;color:var(--mute)}
+button{padding:12px 18px;border:1px solid rgba(208,200,255,.4);border-radius:13px;background:linear-gradient(110deg,#c4b8ff,#8ce1eb);color:#111329;font-family:inherit;font-size:13px;font-weight:700;line-height:1.3;cursor:pointer;box-shadow:0 8px 24px rgba(137,119,255,.2);transition:transform .16s,filter .16s,box-shadow .16s}
+button:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 12px 28px rgba(137,119,255,.28)}
+button.alt{border-color:var(--edge);background:rgba(255,255,255,.055);color:#e0e1f2;box-shadow:none}
+button:disabled{opacity:.55;cursor:wait;transform:none}
+#go{width:100%;margin-top:3px}
+#status{min-height:1.6em;margin-top:10px;color:#9fe7d1;font-size:13px}
+.draft-label-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+#bodylabel{margin:0;color:#e1e2f2}
+.edit-badge{padding:4px 8px;border:1px solid rgba(128,223,234,.22);border-radius:999px;background:rgba(128,223,234,.08);color:#a7e8ee;font-size:10px;font-weight:700;letter-spacing:.08em}
+#body{min-height:420px;padding:22px;border:1px solid rgba(255,255,255,.65);border-radius:16px;background:linear-gradient(155deg,#fff 0%,#f4f6ff 100%);color:#25263b;font:400 14px/1.75 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 12px 30px rgba(1,4,20,.18)}
+#body:empty::before{content:"Your draft will appear here. Create one, then review and edit it.";color:#777b91}
+#body a{color:#5e4acb;text-decoration:underline;text-underline-offset:2px}
+.draft-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+small{display:block;color:var(--muted);font-size:12px;line-height:1.55}
 .sky{position:fixed;inset:0;overflow:hidden;pointer-events:none}
-.orb{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,#e8fff2 0,#6dffb0 18%,#0f9a5c 55%,#034026 100%);box-shadow:0 0 70px var(--glow)}
-.rail{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:3;display:none;flex-direction:column;gap:6px;padding:10px 8px;border-radius:18px;background:rgba(120,255,185,.12);border:1px solid var(--edge);box-shadow:0 0 24px rgba(40,235,135,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.rail a{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:#fff}
-.rail a:hover{background:rgba(120,255,185,.22)}
+.orb{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0,#c6bbff 18%,#8574e9 55%,#25234f 100%);opacity:.56;filter:blur(1px);box-shadow:0 0 90px var(--glow)}
+.orb:nth-child(3){background:radial-gradient(circle at 32% 28%,#efffff 0,#8de4ee 20%,#4f9daa 57%,#1b3548 100%)}
+.rail{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:3;display:none;flex-direction:column;gap:6px;padding:9px 7px;border:1px solid var(--edge);border-radius:18px;background:rgba(22,24,49,.5);box-shadow:0 12px 35px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.rail a{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:#f3f1ff}
+.rail a:hover{background:rgba(169,155,255,.16)}
 .rail svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media(min-width:1220px){.rail{display:flex}}
-@media(max-width:700px){.orb{opacity:.4}.grid section{padding:18px}}
+@media(min-width:1320px){.rail{display:flex}}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.draft-card{order:2}#body{min-height:320px}}
+@media(max-width:700px){header,main{padding-left:16px;padding-right:16px}header{padding-top:24px;padding-bottom:24px}.topbar{margin-bottom:34px}.ready-pill{font-size:11px;padding:7px 10px}.grid section{padding:20px}.row{grid-template-columns:90px minmax(0,1fr)}.orb{opacity:.35}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 </style>
 </head>
 <body>
@@ -66,13 +92,20 @@ small{display:block;font-size:12px;color:var(--mute)}
 <a href="#draft" title="Your draft"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg></a>
 </nav>
 <header id="top">
-<h1>L2 Online Mail Draft Creator</h1>
-<p>Pick a format, enter the query and get your email draft.</p>
+<div class="topbar">
+<a class="brand" href="#top"><span class="brand-icon" aria-hidden="true">L2</span><span>Support workspace</span></a>
+<span class="ready-pill"><span class="ready-dot" aria-hidden="true"></span>Ready to create</span>
+</div>
+<div class="hero-copy">
+<p class="eyebrow">SUPPORT EMAIL WORKSPACE</p>
+<h1>L2 Online <span>Mail Draft Creator</span></h1>
+<p class="hero-subtitle">Turn customer details into a clear, editable support reply.</p>
+</div>
 </header>
 <main>
 <div class="grid">
 <section id="details">
-<h2>Customer details</h2>
+<div class="section-head"><span class="step-number" aria-hidden="true">01</span><div><h2>Customer details</h2><p>Choose a reply format and add the customer context.</p></div></div>
 <label>Format<select id="format"><option value="noresp">Not reachable</option><option value="nosys">Customer not in front of system</option><option value="discuss">Need to discuss more</option><option value="tara">Call connected to Tally Tara</option></select></label>
 <div class="row">
 <label>Title<select id="sal"><option>Mr.</option><option>Ms.</option></select></label>
@@ -88,9 +121,9 @@ small{display:block;font-size:12px;color:var(--mute)}
 <button id="go">Create draft</button>
 <div id="status" role="status"></div>
 </section>
-<section id="draft">
-<h2>Your draft</h2>
-<label id="bodylabel">Email</label>
+<section id="draft" class="draft-card">
+<div class="section-head"><span class="step-number" aria-hidden="true">02</span><div><h2>Your draft</h2><p>Review and edit your email before copying.</p></div></div>
+<div class="draft-label-row"><label id="bodylabel">Email body</label><span class="edit-badge">EDITABLE</span></div>
 <div id="body" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="bodylabel"></div>
 <div class="draft-actions" aria-label="Draft actions">
 <button id="copy">Copy email</button>
