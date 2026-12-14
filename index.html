@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L2 Online Mail Draft Creator</title>
+<meta name="description" content="Create editable customer support email drafts in four formats.">
+<style>
+
+:root{color-scheme:dark;--ink:#f0fff6;--mute:#b4dcc6;--edge:rgba(130,255,184,.34);--field:rgba(0,30,18,.55);--glow:rgba(40,235,135,.45)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.6 Poppins,sans-serif;
+ background:radial-gradient(ellipse at 12% 10%,rgba(0,190,110,.42),transparent 42%),radial-gradient(ellipse at 90% 75%,rgba(20,150,95,.45),transparent 45%),linear-gradient(160deg,#064a30,#022a1b 55%,#011a11) fixed}
+header,main{position:relative;z-index:1;max-width:1080px;margin:auto;padding-left:20px;padding-right:20px}
+header{padding-top:40px;padding-bottom:24px}
+main{padding-bottom:48px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:0 0 6px;color:#fff;text-shadow:0 0 18px var(--glow),0 0 44px var(--glow)}
+header p{margin:0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:22px;align-items:start}
+section{background:linear-gradient(145deg,rgba(120,255,185,.13),rgba(10,100,65,.18));border:1px solid var(--edge);border-radius:22px;padding:22px;scroll-margin-top:16px;
+ -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+ box-shadow:0 0 34px rgba(40,235,135,.2),0 22px 55px rgba(0,0,0,.4),inset 0 1px rgba(220,255,235,.22)}
+h2{font-size:18px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--edge)}
+label{display:block;font-size:13px;font-weight:600;color:#d3f5e2;margin:0 0 15px}
+.row{display:grid;grid-template-columns:100px 1fr;gap:12px}
+input[type=text],select,textarea{display:block;width:100%;margin-top:6px;padding:11px 13px;font:400 14px/1.5 Poppins,sans-serif;color:#fff;background:var(--field);border:1px solid var(--edge);border-radius:12px}
+textarea{resize:vertical;min-height:88px}
+input::placeholder,textarea::placeholder{color:#93c4a9}
+select option{background:#04301f}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,#body:focus-visible,.rail a:focus-visible{outline:2px solid #8dffbd;outline-offset:2px;box-shadow:0 0 20px var(--glow)}
+.check{display:flex;gap:10px;align-items:center;font-weight:500}
+.check input{accent-color:#35d884;width:16px;height:16px}
+[hidden]{display:none!important}
+button{font:600 13px Poppins,sans-serif;padding:12px 18px;border-radius:999px;border:1px solid rgba(190,255,218,.6);cursor:pointer;color:#012317;background:linear-gradient(100deg,#b8ffd6,#2fd582);box-shadow:0 0 22px var(--glow);transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+button.alt{background:rgba(120,255,185,.1);color:#d8ffe9;box-shadow:0 0 14px rgba(40,235,135,.2)}
+button:disabled{opacity:.5;cursor:wait;transform:none}
+#go{width:100%;margin-top:4px}
+#status{color:#a9f7c9;min-height:1.6em;margin-top:10px;font-size:13px}
+#body{margin-top:6px;min-height:380px;padding:18px;background:#f6fbf8;color:#10251b;border-radius:14px;font:400 10.5pt/1.55 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 0 24px rgba(40,235,135,.22)}
+#body:empty::before{content:"Your draft appears here. Create a draft, then edit or copy it.";color:#557064}
+#body a{color:#075caa;text-decoration:underline}
+#bodylabel{margin:0}
+.draft-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+small{display:block;font-size:12px;color:var(--mute)}
+.sky{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,#e8fff2 0,#6dffb0 18%,#0f9a5c 55%,#034026 100%);box-shadow:0 0 70px var(--glow)}
+.rail{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:3;display:none;flex-direction:column;gap:6px;padding:10px 8px;border-radius:18px;background:rgba(120,255,185,.12);border:1px solid var(--edge);box-shadow:0 0 24px rgba(40,235,135,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.rail a{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:#fff}
+.rail a:hover{background:rgba(120,255,185,.22)}
+.rail svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:1220px){.rail{display:flex}}
+@media(max-width:700px){.orb{opacity:.4}.grid section{padding:18px}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+<div class="orb" style="right:12%;top:34px;width:120px;height:120px"></div>
+<div class="orb" style="left:-55px;bottom:8%;width:170px;height:170px"></div>
+<div class="orb" style="right:-60px;bottom:-50px;width:200px;height:200px"></div>
+</div>
+<nav class="rail" aria-label="Jump to">
+<a href="#top" title="Top"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></a>
+<a href="#details" title="Customer details"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg></a>
+<a href="#draft" title="Your draft"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg></a>
+</nav>
+<header id="top">
+<h1>L2 Online Mail Draft Creator</h1>
+<p>Pick a format, enter the query and get your email draft.</p>
+</header>
+<main>
+<div class="grid">
+<section id="details">
+<h2>Customer details</h2>
+<label>Format<select id="format"><option value="noresp">Not reachable</option><option value="nosys">Customer not in front of system</option><option value="discuss">Need to discuss more</option><option value="tara">Call connected to Tally Tara</option></select></label>
+<div class="row">
+<label>Title<select id="sal"><option>Mr.</option><option>Ms.</option></select></label>
+<label>Customer name<input type="text" id="name" placeholder="Customer name"></label>
+</div>
+<label>Contact number<input type="text" id="phone" placeholder="One or more numbers, separated by comma or /"></label>
+<label>Customer query<textarea id="query" rows="5" placeholder="Paste the query as the customer explained it"></textarea></label>
+<label class="check"><input type="checkbox" id="steps"> Include solution steps</label>
+<label id="solbox" hidden>Solution<textarea id="solution" rows="6" placeholder="Type or paste your solution. Leave empty to have steps written for you."></textarea></label>
+<label class="check"><input type="checkbox" id="help"> Add Tally Help article</label>
+<label id="linkbox" hidden>Help article link<input type="text" id="link" placeholder="https://help.tallysolutions.com/..."></label>
+<small style="margin:0 0 12px">Enter: next box. Backspace in an empty box: previous box. Shift+Enter: new line.</small>
+<button id="go">Create draft</button>
+<div id="status" role="status"></div>
+</section>
+<section id="draft">
+<h2>Your draft</h2>
+<label id="bodylabel">Email</label>
+<div id="body" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="bodylabel"></div>
+<div class="draft-actions" aria-label="Draft actions">
+<button id="copy">Copy email</button>
+<button id="clear" class="alt" type="button">Clear draft</button>
+</div>
+<small id="note" style="margin:10px 0 0"></small>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ready=Promise.resolve(null);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function build(p){
+  const name=$("name").value.trim().replace(/^(?:(?:mr|mrs|ms|mis|miss)\b\.?\s*)+/i,"").replace(/[\s,]+(?:sir|madam|ma'am|mam)\.?$/i,"").trim(),sal=$("sal").value;
+  const format=$("format").value;
+  const who=name?sal+" "+name:format==="tara"?"Customer":"Sir/Ma'am";
+  const phone=$("phone").value.replace(/["'“”`]/g,"").replace(/(\d{10,})\s+(?=\+?\d{10,})/g,"$1, ").split(/\s*(?:[,\/&;|\n]|\band\b)\s*/i).map(n=>n.trim()).filter(Boolean).map(n=>"“"+n+"”").join(" & ");
+  const query=p.query.trim().replace(/^["“]+|["”.,;:\s]+$/g,"");
+  const own=$("steps").checked?$("solution").value.trim():"",link=$("help").checked?$("link").value.trim():"";
+  const steps=own?"Please find the solution below:\n\n"+own:p.steps?"Meanwhile, please try the steps below:\n\n"+p.steps:"";
+  const article=intro=>link?intro+" \u0001":"";
+  const usual=link?article("For any further you can refer the help article by")+".":"";
+  const detailed=article("For any further you can refer the help article which can be accessed below by clicking on the link:");
+  let greet="Greetings from Tally !!!",parts;
+  if(format==="nosys"){
+    parts=["This is with reference to our subsequent telephonic conversation had on "+phone+" regarding "+query+".",
+      "As you confirmed us that you’re not available to discuss on the query as of now. Therefore, we suggest you to revert on the same mail whenever you’re available in front of system so that we can do the needful.",
+      steps,usual,"Please let us know your convenient contact date and time as well."];
+  }else if(format==="discuss"){
+    parts=["This is with reference to our subsequent telephonic conversation had on "+phone+" regarding "+query+".",
+      "We would like to inform you that we need to discuss more on the query. Kindly revert back to the same e-mail whenever you are in front of the system. On the receipt of the same, we will do the needful.",
+      steps,detailed];
+  }else if(format==="tara"){
+    greet="";
+    parts=["This is with reference to your email and our subsequent telephonic conversation regarding "+query+".",
+      "We kindly request you to share your contact details and a convenient time to reach you so that our support team can get in touch with you and assist in resolving the issue.",
+      steps,usual];
+  }else{
+    greet="Greetings from Tally solutions!!!";
+    parts=["This is with reference to your mail. We tried reaching you on your contact number "+phone+" regarding "+query+" but were unable to get through to you.",
+      steps,"Please let us know your convenient contact date and time as we would like to connect with you to check with your query.",
+      usual,"Also, let us know if any other contact number to reach you.","For any further clarification, please feel free to revert."];
+  }
+  const text=["Dear "+who+",",greet,...parts].filter(Boolean).join("\n\n");
+  $("body").innerHTML=esc(text).replace("\u0001",()=>'<a href="'+esc(link)+'">Click here</a>').replace(/\n/g,"<br>");
+}
+$("go").onclick=async()=>{
+  const q=$("query").value.trim(),st=$("status"),want=$("steps").checked&&!$("solution").value.trim();
+  if($("help").checked&&!/^https?:\/\/\S+$/i.test($("link").value.trim())){st.textContent="Paste the full help article link (starting with https://), or untick that box.";return;}
+  if(!q){st.textContent="Enter the customer query first.";return;}
+  if($("format").value!=="tara"&&!$("phone").value.trim()){st.textContent="Enter the contact number first.";return;}
+  $("go").disabled=true;st.textContent="Writing the draft...";$("note").textContent="";
+  const plain=()=>build({query:q,steps:""});
+  try{
+    const sample=await ready;
+    if(!sample){plain();st.textContent="Draft ready. Review and edit it before sending."; if(want&&!$("solution").value.trim()) $("note").textContent="Add your own solution steps in the Solution box before sending."; return;}
+    const r=await sample.json("You help an L2 support executive for TallyPrime (India: GST, TDS, accounting) write a customer email. Customer query:\n<query>\n"+q+"\n</query>\nReturn only JSON with string keys: query (a short phrase naming the issue that completes 'regarding ___', keeping product names and versions as given, no quotes, no full stop); steps ("+(want?"numbered TallyPrime solution steps separated by newlines, at most 7; only steps you are confident of; if unsure return an empty string. If the query assumes something incorrect, such as an annual GSTR-1 return (the annual return is GSTR-9), add one short polite line saying so":"an empty string")+"). Do not invent names, dates or ticket numbers.");
+    build({query:String(r.query||"your query"),steps:want?String(r.steps||""):""});
+    st.textContent="Draft ready.";
+    if(want)$("note").textContent=r.steps?"Check the steps in TallyPrime before sending.":"No steps were added. Please add them yourself.";
+  }catch(e){
+    plain();st.textContent="Couldn't reach Claude ("+(e.code||"error")+"), so your query was inserted as typed. Try again later.";
+  }finally{$("go").disabled=false;}
+};
+for(const [box,field] of [["steps","solbox"],["help","linkbox"]]){
+  const sync=()=>{$(field).hidden=!$(box).checked;};
+  $(box).onchange=sync;sync();
+}
+$("body").addEventListener("paste",e=>{e.preventDefault();document.execCommand("insertText",false,e.clipboardData.getData("text/plain"));});
+$("copy").onclick=async()=>{
+  const box=$("body");
+  const html='<div style="font-family:Arial,sans-serif;font-size:10.5pt;font-weight:normal;color:#000000">'+box.innerHTML+'</div>';
+  let text=box.innerText;
+  box.querySelectorAll("a").forEach(a=>{text=text.replace(a.textContent,()=>a.textContent+" ("+a.href+")");});
+  let done=false;
+  const onCopy=e=>{e.clipboardData.setData("text/html",html);e.clipboardData.setData("text/plain",text);e.preventDefault();done=true;};
+  document.addEventListener("copy",onCopy);document.execCommand("copy");document.removeEventListener("copy",onCopy);
+  if(!done){
+    try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([text],{type:"text/plain"})})]);done=true;}catch(e){}
+  }
+  if(done){$("note").textContent="Copied with formatting.";return;}
+  getSelection().selectAllChildren(box);$("note").textContent="Text selected. Press Ctrl+C to copy.";
+};
+
+const form=document.querySelector(".grid section");
+form.addEventListener("keydown",e=>{
+  const t=e.target,back=e.key==="Backspace";
+  if((!back&&e.key!=="Enter")||e.shiftKey||e.isComposing||!t.matches(back?"input,select,textarea,#go":"input,select,textarea"))return;
+  if(back&&t.matches("input[type=text],textarea")&&(t.value||e.repeat))return;
+  e.preventDefault();
+  const fields=[...form.querySelectorAll("input,select,textarea,#go")].filter(x=>x.offsetParent!==null);
+  fields[fields.indexOf(t)+(back?-1:1)]?.focus();
+});
+
+$("clear").onclick=()=>{
+  $("body").innerHTML="";
+  ["name","phone","query","solution","link"].forEach(id=>$(id).value="");
+  ["format","sal"].forEach(id=>$(id).selectedIndex=0);
+  ["steps","help"].forEach(id=>$(id).checked=false);
+  $("solbox").hidden=$("linkbox").hidden=true;
+  $("note").textContent="Draft and customer details cleared.";
+  $("status").textContent="";
+  $("name").focus();
+};
+</script>
+</body>
+</html>
+
+
+
