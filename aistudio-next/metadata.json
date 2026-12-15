@@ -1,0 +1,8 @@
+{
+  "name": "L2 Online Mail Draft Creator",
+  "description": "AI-assisted customer email drafting and query correction for the L2 Support Desk.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
