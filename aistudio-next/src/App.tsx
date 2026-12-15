@@ -46,6 +46,7 @@ export default function App() {
   const [isSpellchecking, setIsSpellchecking] = useState(false);
   const [activeScreen, setActiveScreen] = useState<Screen>('mail');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
   const [correctorInput, setCorrectorInput] = useState('');
   const [correctorOutput, setCorrectorOutput] = useState('');
   const [correctorStatus, setCorrectorStatus] = useState('');
@@ -78,6 +79,30 @@ export default function App() {
       document.removeEventListener('pointerdown', closeMenu);
       document.removeEventListener('keydown', handleEscape);
     };
+  }, []);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    function handleScroll() {
+      const currentY = window.scrollY;
+      const delta = currentY - lastY;
+      if (currentY < 64) {
+        setHeaderHidden(false);
+        lastY = currentY;
+        return;
+      }
+      if (Math.abs(delta) >= 5) {
+        if (delta > 0) {
+          setHeaderHidden(true);
+          setMenuOpen(false);
+        } else {
+          setHeaderHidden(false);
+        }
+        lastY = currentY;
+      }
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   function selectScreen(screen: Screen) {
@@ -306,7 +331,7 @@ export default function App() {
       <div className="ambient ambient-two" aria-hidden="true" />
 
       <main className="shell">
-        <header className="topbar">
+        <header className={`topbar${headerHidden ? ' topbar-hidden' : ''}`}>
           <div className="topbar-brand">
             <div className="brand-menu-wrap" ref={menuRef}>
               <button className="brand-menu-button" id="brandMenuButton" type="button" aria-label="Open L2 workspace menu" title="L2 workspace menu" aria-haspopup="true" aria-expanded={menuOpen} aria-controls="brandMenu" onClick={() => setMenuOpen((open) => !open)}>

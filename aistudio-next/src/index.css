@@ -600,6 +600,9 @@ button:focus-visible {
   position: sticky;
   top: 0;
   z-index: 40;
+  isolation: isolate;
+  will-change: transform;
+  transition: transform 240ms cubic-bezier(.2,.7,.25,1), opacity 180ms ease;
   width: calc(100% + 60px);
   margin: -42px -30px 26px;
   padding: 14px 30px;
@@ -607,11 +610,12 @@ button:focus-visible {
   border: 1px solid rgba(167, 243, 208, 0.16);
   border-top: 0;
   border-radius: 0 0 22px 22px;
-  background: linear-gradient(105deg, rgba(3, 28, 22, 0.94), rgba(5, 46, 35, 0.87) 72%, rgba(10, 66, 48, 0.82));
+  background: linear-gradient(105deg, #031f18 0%, #063829 72%, #084330 100%);
   box-shadow: 0 14px 38px rgba(0, 12, 8, 0.23), inset 0 1px rgba(255, 255, 255, 0.035);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
 }
+.topbar-hidden { transform: translate3d(0, calc(-100% - 10px), 0); opacity: 0; pointer-events: none; }
 .topbar-brand { flex: 1 1 auto; min-width: 0; }
 .topbar-copy { min-width: 0; }
 .topbar-copy h1 { overflow-wrap: anywhere; }
@@ -793,6 +797,7 @@ button:focus-visible {
   .brand-dropdown { width: min(280px, calc(100vw - 28px)); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .topbar { transition: none; }
   .brand-dropdown { animation: none; }
   .brand-menu-button:hover, .menu-entry:hover { transform: none; }
 }
