@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { ArrowUpRight, Check, ChevronDown, Mail, Sparkles } from 'lucide-react';
 import { CustomerDetailsPanel } from './components/CustomerDetailsPanel';
 import { DraftPreviewPanel } from './components/DraftPreviewPanel';
 import { analyzeQueryApi, spellcheckApi } from './services/api';
@@ -7,6 +8,12 @@ import { buildDraftHtml } from './utils/draftBuilder';
 import type { FormatOption, TitleOption } from './utils/draftBuilder';
 
 type Screen = 'mail' | 'assistant' | 'corrector';
+
+const screenItems = [
+  { id: 'mail', label: 'Mail', description: 'Customer reply drafts', Icon: Mail },
+  { id: 'assistant', label: 'Assistant', description: 'How the workspace works', Icon: Sparkles },
+  { id: 'corrector', label: 'Query Corrector', description: 'Polish spelling and grammar', Icon: Check },
+] as const;
 function tokenizeForDiff(text: string): string[] {
   return text.match(/\s+|[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*|[^\s]/gu) ?? [];
 }
@@ -302,20 +309,37 @@ export default function App() {
         <header className="topbar">
           <div className="topbar-brand">
             <div className="brand-menu-wrap" ref={menuRef}>
-              <button className="brand-menu-button" id="brandMenuButton" type="button" aria-label="Open screen menu" aria-haspopup="true" aria-expanded={menuOpen} aria-controls="brandMenu" onClick={() => setMenuOpen((open) => !open)}>
-                <span className="brand-word">L2</span><span className="brand-caret" aria-hidden="true">⌄</span>
+              <button className="brand-menu-button" id="brandMenuButton" type="button" aria-label="Open L2 workspace menu" title="L2 workspace menu" aria-haspopup="true" aria-expanded={menuOpen} aria-controls="brandMenu" onClick={() => setMenuOpen((open) => !open)}>
+                <span className="brand-word">L2</span><span className="brand-caret" aria-hidden="true"><ChevronDown size={15} strokeWidth={2.4} /></span>
               </button>
               {menuOpen && <nav className="brand-dropdown" id="brandMenu" aria-label="Main menu">
-                {([['mail','Mail'],['assistant','Assistant'],['corrector','Query Corrector']] as const).map(([screen,label]) => (
-                  <button key={screen} className="menu-entry" type="button" aria-current={activeScreen===screen?'page':undefined} onClick={() => selectScreen(screen)}>{label}</button>
-                ))}
+                <div className="brand-dropdown-head">
+                  <span className="dropdown-brand-mark" aria-hidden="true"><span>L2</span><i /></span>
+                  <span className="dropdown-head-copy"><small>SUPPORT WORKSPACE</small><strong>Choose a tool</strong></span>
+                </div>
+                <div className="dropdown-divider" />
+                <div className="menu-entry-list">
+                  {screenItems.map(({ id, label, description, Icon }) => (
+                    <button key={id} className="menu-entry" type="button" aria-current={activeScreen === id ? 'page' : undefined} onClick={() => selectScreen(id)}>
+                      <span className="menu-entry-icon" aria-hidden="true"><Icon size={18} strokeWidth={1.9} /></span>
+                      <span className="menu-entry-copy"><strong>{label}</strong><small>{description}</small></span>
+                      <ArrowUpRight className="menu-entry-arrow" size={15} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+                <div className="dropdown-footnote"><span className="dropdown-status-dot" />Draft <span>·</span> review <span>·</span> copy</div>
               </nav>}
             </div>
             <div className="topbar-copy">
               <span className="eyebrow">L2 Support Desk</span>
               <h1>L2 Online Mail Draft Creator</h1>
-              <p className="subtitle">{activeScreen==='mail'?'Create a customer reply, review it, then copy it to your mail app.':activeScreen==='assistant'?'Learn how the draft creator works.':'Correct spelling and grammar before using a query in your draft.'}</p>
+              <p className="subtitle">{activeScreen === 'mail' ? 'Create a customer reply, review it, then copy it to your mail app.' : activeScreen === 'assistant' ? 'Learn how the draft creator works.' : 'Correct spelling and grammar before using a query in your draft.'}</p>
             </div>
+          </div>
+          <div className="header-spotlight" aria-label="Workspace ready to use">
+            <span className="spotlight-icon" aria-hidden="true"><Sparkles size={17} strokeWidth={1.9} /></span>
+            <span className="spotlight-copy"><small>YOUR WORKSPACE</small><strong>Draft. Review. Reply.</strong></span>
+            <span className="spotlight-orbit" aria-hidden="true"><i /><i /><i /></span>
           </div>
         </header>
 
