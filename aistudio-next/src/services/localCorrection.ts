@@ -9,7 +9,8 @@ const replacements: Record<string, string> = {
   correcion: 'correction', grammer: 'grammar', speeling: 'spelling',
   wrogn: 'wrong', becuase: 'because', im: "I'm", dont: "don't", didnt: "didn't",
   cant: "can't", isnt: "isn't", wasnt: "wasn't", havent: "haven't",
-  pls: 'please', plz: 'please', ur: 'your', u: 'you', bcoz: 'because'
+  pls: 'please', plz: 'please', ur: 'your', u: 'you', bcoz: 'because',
+  vocher: 'voucher', shre: 'share', chek: 'check', wich: 'which', godwon: 'godown'
 };
 const protectedWords = ['Tally', 'TallyPrime', 'GST', 'GSTIN', 'GSTR', 'TDS', 'Tara', 'L2', 'eWay', 'eInvoice'];
 let dictionary: Promise<ReturnType<typeof import('./localDictionary')['createDictionary']>> | undefined;
@@ -42,7 +43,7 @@ function bundledMatch(text: string): string | undefined {
 }
 function grammar(text: string): string {
   return text
-    .replace(/\b(i)\b/g, 'I')
+    .replace(/\b(i)\[A-Za-z]+(?:['’][A-Za-z]+)?(?:-[A-Za-z]+(?:['’][A-Za-z]+)?)*(?![A-Za-z0-9_])/g, 'I')
     .replace(/\b(i|we|you|they) (is|am|are) having (an? |the )?(issue|problem)/gi, (_m, who, _be, article, noun) => `${who} ${who.toLowerCase() === 'i' ? 'am' : 'are'} experiencing ${article || ''}${noun}`)
     .replace(/\b(he|she|it) (are|am)\b/gi, '$1 is')
     .replace(/\b(we|you|they) (is|am)\b/gi, '$1 are')
@@ -91,18 +92,28 @@ export async function correctText(input: string, sentenceEnd = false): Promise<s
   } catch { /* The built-in corrections still work if the dictionary cannot load. */ }
   let suggestions = 0;
   const protectedText: string[] = [];
-  text = text.replace(/https?:\/\/[^\s]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|[A-Za-z]+(?:['’][A-Za-z]+)?/g, (word) => {
+  text = text.replace(/https?:\/\/[^\s]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<![A-Za-z0-9_])[A-Za-z]+(?:['’][A-Za-z]+)?(?:-[A-Za-z]+(?:['’][A-Za-z]+)?)*(?![A-Za-z0-9_])/g, (word) => {
     if (/^https?:|@/i.test(word)) {
       protectedText.push(word);
       return '\uE000' + (protectedText.length - 1) + '\uE001';
     }
     const lower = word.toLowerCase();
     if (Object.hasOwn(replacements, lower)) return preserveCase(word, replacements[lower]);
-    if (!spell || word.length < 4 || word.length > 24 || /[A-Z]/.test(word) || spell.correct(word) || suggestions >= 20) return word;
+    const canonical = spell?.technicalName(word);
+    if (canonical) return canonical;
+    const mixedCase = /[a-z][A-Z]/.test(word);
+    const titleCase = /^[A-Z][a-z]+$/.test(word);
+    if (!spell || word.length < 4 || word.length > 24 || !/^[A-Za-z]+$/.test(word) ||
+      (/[A-Z]/.test(word) && !mixedCase && !titleCase) || spell.correct(word) || suggestions >= 20) return word;
     suggestions++;
     const candidate = spell.suggest(word)[0];
-    if (!candidate || !/^[a-z]+$/.test(candidate) || distance(lower, candidate) > (word.length >= 7 ? 2 : 1)) return word;
-    return candidate;
+    if (!candidate || !/^[A-Za-z]+$/.test(candidate)) return word;
+    const technical = spell.technicalName(candidate);
+    if (mixedCase && !technical) return word;
+    const maxDistance = titleCase ? 1 : word.length >= 7 ? 2 : 1;
+    if (distance(lower, candidate.toLowerCase()) > maxDistance) return word;
+    if (technical) return technical;
+    return candidate === candidate.toLowerCase() ? preserveCase(word, candidate) : word;
   });
   text = grammar(text).replace(/\uE000(\d+)\uE001/g, (_m, index) => protectedText[Number(index)] || '');
   if (sentenceEnd && /[A-Za-z]$/.test(text) && /\s/.test(text)) text += '.';
@@ -125,4 +136,3 @@ export function makeSubject(text: string): string {
   const subject = words.join(' ');
   return 'Follow-up: ' + subject[0].toUpperCase() + subject.slice(1);
 }
-
