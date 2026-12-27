@@ -1,67 +1,46 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+import { correctText, makeSubject, queryFragment } from './localCorrection';
+import { readMemory } from './correctionMemory';
 
-export interface AnalyzeResponse {
-  subject: string;
-  query: string;
-  steps: string;
+export interface AnalyzeResponse { subject: string; query: string; steps: string; notice?: string }
+export interface SpellcheckResponse { texts: string[]; notice?: string }
+
+export interface DesktopBridge {
+  status(): Promise<{ available: boolean; models: string[] }>;
+  generate(input: { model: string; mode: 'analyze' | 'correct'; texts: string[]; format?: number; wantSteps?: boolean }): Promise<unknown>;
 }
+declare global { interface Window { l2Desktop?: DesktopBridge } }
 
-export interface SpellcheckResponse {
-  texts: string[];
-}
-
-async function postJson<T>(
-  path: string,
-  body: unknown,
-  timeoutMs = 30_000
-): Promise<T> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-
+async function localModel(mode: 'analyze' | 'correct', texts: string[], format?: number, wantSteps?: boolean) {
+  const memory = readMemory();
+  if (!memory.useModel || !window.l2Desktop) return undefined;
   try {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      throw new Error(`API ${response.status}`);
-    }
-
-    return (await response.json()) as T;
-  } finally {
-    clearTimeout(timer);
-  }
+    const result = await window.l2Desktop.generate({ model: memory.model, mode, texts, format, wantSteps });
+    if (!result || typeof result !== 'object') throw new Error('Invalid model response');
+    return result as Record<string, unknown>;
+  } catch { return null; }
 }
 
-export async function analyzeQueryApi(payload: {
-  query: string;
-  format: number;
-  wantSteps: boolean;
-}): Promise<AnalyzeResponse> {
-  const result = await postJson<AnalyzeResponse>('/api/analyze', payload);
-  if (
-    !result ||
-    typeof result.query !== 'string' ||
-    typeof result.subject !== 'string' ||
-    typeof result.steps !== 'string'
-  ) {
-    throw new Error('Invalid AI response');
+export async function analyzeQueryApi(payload: { query: string; format: number; wantSteps: boolean }): Promise<AnalyzeResponse> {
+  const model = await localModel('analyze', [payload.query], payload.format, payload.wantSteps);
+  if (model && typeof model.query === 'string' && typeof model.subject === 'string' && typeof model.steps === 'string') {
+    return { query: queryFragment(model.query.slice(0, 7000)), subject: model.subject.slice(0, 200),
+      steps: payload.wantSteps ? model.steps.slice(0, 3000) : '' };
   }
-  return result;
+  const query = queryFragment(await correctText(payload.query));
+  return { query, subject: makeSubject(query), steps: '',
+    notice: model === null || model ? 'Local AI was unavailable. The built-in corrector was used.' : undefined };
 }
 
 export async function spellcheckApi(texts: string[]): Promise<SpellcheckResponse> {
-  const result = await postJson<SpellcheckResponse>('/api/spellcheck', { texts });
-  if (
-    !result ||
-    !Array.isArray(result.texts) ||
-    result.texts.length !== texts.length ||
-    result.texts.some((t) => typeof t !== 'string')
-  ) {
-    throw new Error('Invalid spellcheck response');
+  const model = await localModel('correct', texts);
+  if (model && Array.isArray(model.texts) && model.texts.length === texts.length && model.texts.every(t => typeof t === 'string')) {
+    return { texts: model.texts as string[] };
   }
-  return result;
+  const corrected = await Promise.all(texts.map(async text => {
+    if (!text.trim()) return text;
+    const leading = text.match(/^\s*/)?.[0] || '';
+    const trailing = text.match(/\s*$/)?.[0] || '';
+    return leading + await correctText(text, texts.length === 1) + trailing;
+  }));
+  return { texts: corrected, notice: model === null || model ? 'Local AI was unavailable. The built-in corrector was used.' : undefined };
 }

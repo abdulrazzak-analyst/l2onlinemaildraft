@@ -1,35 +1,36 @@
-# L2 Online Mail Draft Creator — AI Studio version
+# L2 Mail Draft Creator
 
-This is the new full-stack React draft editor exported from Google AI Studio and adapted for the L2 Online Mail Draft Creator. The customer details and editable draft panels remain, the numbered panel badges are removed, and the L2 logo menu opens Mail, Assistant, or Query Corrector. Mail is the first screen.
+Create and edit L2 customer replies in a browser or the Windows desktop app. The built-in English corrector uses a bundled dictionary, grammar rules and examples you save. It requires no API key or paid AI service. It cannot reliably rewrite every sentence. Review the result before sending.
 
-## AI features
+## Use the website
 
-- **Create draft** calls the server-side `/api/analyze` route for a subject, cleaned query, and optional TallyPrime steps.
-- **Correct spelling & grammar** and **Query Corrector** call `/api/spellcheck`.
-- The Gemini API key is read only by `src/server/gemini.ts`. Never put a real key in browser code, GitHub, or `.env.example`.
-- When you use an AI feature, submitted text is sent to this app's server and then to Google Gemini. The app server does not store drafts in a database or log submitted text.
+The Mail screen creates one of four reply formats. Enter a customer query and contact details where requested, then create, edit and copy the draft. Add your own solution or a help link if needed. Query Corrector checks text and highlights changes. Use **Save example** after editing the correction to teach a recurring phrase. **Teach & Settings** manages examples and words, including export and import between devices. Saved examples remain in the current browser or app.
 
-## Local development
+## Run locally
 
-1. Copy `.env.example` to `.env`.
-2. Put the Gemini key in `.env` only on a private development machine.
-3. Run `npm install`, then `npm run dev`.
-4. Open `http://localhost:3000`.
+Install Node.js 22.12 or newer. In this folder run:
 
-Never commit `.env`; the included `.gitignore` excludes it.
+```powershell
+npm ci
+npm run dev
+```
 
-## Deploying this version
+Open the address shown in the terminal. To run the production web build:
 
-This is a full-stack Node.js app. The frontend and Gemini API routes need to run together on a server such as Google Cloud Run. GitHub Pages can publish the built frontend files but cannot run the Express API server, so a GitHub Pages URL alone cannot provide the AI features.
+```powershell
+npm run build
+npm start
+```
 
-For a Cloud Run source deployment, use this folder as the service source. Build with `npm install && npm run build`, and start with `NODE_ENV=production npm start`. Set `APP_URL` to the deployed HTTPS URL. Store `GEMINI_API_KEY` in Google Secret Manager and attach it to the service at runtime; never commit it. Cloud Run supplies `PORT`.
+For Render, set the root directory to `aistudio-next`, build command to `npm ci && npm run build` and start command to `npm start`. No Gemini environment variables are required. The server uses the host's PORT variable.
 
-AI Studio can keep the Gemini key in its server-side Secrets panel when deploying from AI Studio. If you deploy this GitHub copy yourself, configure the server secret in the hosting service. The Gemini API and hosting service may have usage charges; check their current plans before enabling public use.
+## Windows app
 
-## API routes
+Run `npm ci` followed by `npm run desktop:dev` to open the desktop app. Run `npm run desktop:build` on Windows to create an installer and portable executable in `release/`. The GitHub Actions **Windows app** workflow also builds these files and uploads them as an artifact. Open the workflow run in the repository's Actions tab and download the artifact. The builds are unsigned, so Windows may display a publisher warning.
 
-- `GET /api/health`
-- `POST /api/analyze`
-- `POST /api/spellcheck`
+## Optional local AI
 
-The server validates payload sizes, rate limits requests, restricts production origins, and does not log customer text.
+For more flexible sentence rewriting and suggested steps, install [Ollama for Windows](https://docs.ollama.com/windows). In PowerShell run `ollama pull qwen2.5:3b` to download a model. This model needs about 1.9 GB of download space and additional memory to run. Smaller machines can choose another installed model. Open the Windows app, select **L2 → Teach & Settings**, choose **Check local AI**, select the installed model and enable **Use local AI**. The app connects to Ollama at 127.0.0.1:11434. No paid API key is needed. If it cannot connect, the app falls back to the built-in corrector. Review suggested steps against your Tally version.
+
+The website uses the built-in corrector. Local AI integration is available in the Windows app. Saving examples teaches phrase substitutions and accepted words. It does not retrain a language model.
+

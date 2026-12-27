@@ -4,15 +4,18 @@ import { ArrowUpRight, Check, ChevronDown, Mail, Sparkles } from 'lucide-react';
 import { CustomerDetailsPanel } from './components/CustomerDetailsPanel';
 import { DraftPreviewPanel } from './components/DraftPreviewPanel';
 import { analyzeQueryApi, spellcheckApi } from './services/api';
+import { LearningPanel } from './components/LearningPanel';
+import { readMemory, writeMemory } from './services/correctionMemory';
 import { buildDraftHtml } from './utils/draftBuilder';
 import type { FormatOption, TitleOption } from './utils/draftBuilder';
 
-type Screen = 'mail' | 'assistant' | 'corrector';
+type Screen = 'mail' | 'assistant' | 'corrector' | 'learning';
 
 const screenItems = [
   { id: 'mail', label: 'Mail', description: 'Customer reply drafts', Icon: Mail },
   { id: 'assistant', label: 'Assistant', description: 'How the workspace works', Icon: Sparkles },
   { id: 'corrector', label: 'Query Corrector', description: 'Polish spelling and grammar', Icon: Check },
+  { id: 'learning', label: 'Teach & Settings', description: 'Save examples and local AI settings', Icon: Sparkles },
 ] as const;
 function tokenizeForDiff(text: string): string[] {
   return text.match(/\s+|[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*|[^\s]/gu) ?? [];
@@ -119,9 +122,9 @@ export default function App() {
     try {
       const response = await spellcheckApi([correctorInput]);
       setCorrectorOutput(response.texts[0]);
-      setCorrectorStatus(response.texts[0] === correctorInput.trim()
+      setCorrectorStatus(response.notice || (response.texts[0] === correctorInput.trim()
         ? 'No changes were needed.'
-        : 'Review the highlighted spelling and grammar changes.');
+        : 'Review the highlighted spelling and grammar changes.'));
     } catch {
       setCorrectorStatus('AI correction is unavailable right now. Please try again.');
     } finally { setIsCorrecting(false); }
@@ -177,7 +180,7 @@ export default function App() {
     setCreateStatus('Writing the draft...');
     setDraftState('WRITING');
 
-    let result: { query: string; subject: string; steps: string };
+    let result: { query: string; subject: string; steps: string; notice?: string };
     let smart = true;
 
     try {
@@ -215,8 +218,8 @@ export default function App() {
     setDraftState('READY');
     setCreateStatus(
       smart
-        ? 'Draft ready.'
-        : 'Smart writing is unavailable, so your query was inserted as typed.'
+        ? (result.notice || (includeSolution && !solutionText.trim() && !aiSteps ? 'Draft ready. Add your solution steps manually or enable local AI in the Windows app.' : 'Draft ready.'))
+        : 'Correction was unavailable, so your query was inserted as typed.'
     );
 
     if (includeSolution && !solutionText.trim() && aiSteps) {
@@ -295,7 +298,7 @@ export default function App() {
       textNodes.forEach((node, i) => {
         node.nodeValue = out.texts[i];
       });
-      setDraftStatus('Spelling checked. Please read the draft once before sending.');
+      setDraftStatus(out.notice || 'Spelling checked. Please read the draft once before sending.');
     } catch {
       setDraftStatus('Spelling service is unavailable. Please try again later.');
     } finally {
@@ -368,8 +371,7 @@ export default function App() {
           </div>
         </header>
 
-        {activeScreen==='mail' ? (
-          <div className="workspace">
+        <div className="workspace" hidden={activeScreen !== 'mail'}>
           <CustomerDetailsPanel
             format={format}
             title={title}
@@ -421,40 +423,43 @@ export default function App() {
             onButtonBackspace={() => createBtnRef.current?.focus()}
           />
         </div>
-        ) : activeScreen==='assistant' ? (
+        {activeScreen==='assistant' ? (
           <section className="secondary-screen assistant-screen" aria-labelledby="assistant-title">
             <section className="glass-panel assistant-welcome">
               <div><p className="eyebrow">ASSISTANT</p><h2 id="assistant-title">Customer replies, made clearer.</h2><p>Use the AI draft builder for Tally support replies, or open Query Corrector to polish text before creating a draft.</p></div>
               <button className="primary-button assistant-open-mail" type="button" onClick={() => selectScreen('mail')}><span>Open Mail</span><span aria-hidden="true">↗</span></button>
             </section>
             <div className="assistant-info-grid">
-              <section className="glass-panel info-panel"><h2>How it works</h2><ul className="workflow-list"><li>Enter the customer details and query.</li><li>Let AI prepare a subject, clean query, and optional solution steps.</li><li>Review and edit the reply, then copy it into your email app.</li></ul></section>
+              <section className="glass-panel info-panel"><h2>How it works</h2><ul className="workflow-list"><li>Enter the customer details and query.</li><li>The built-in corrector prepares a subject and cleans the query. Local AI can suggest steps in the Windows app.</li><li>Review and edit the reply, then copy it into your email app.</li></ul></section>
               <section className="glass-panel info-panel"><h2>Frequently asked questions</h2>
                 <details><summary>Does this app send email?</summary><p>No. It creates and copies draft text. You send it from the mail app you choose.</p></details>
-                <details><summary>Where does AI correction happen?</summary><p>The text is sent to this app's server and then to Google Gemini. The app does not ask for Gmail access.</p></details>
+                <details><summary>Where does AI correction happen?</summary><p>The built-in corrector runs on your device. If you enable local AI in the Windows app, text is sent to Ollama on this computer.</p></details>
                 <details><summary>Does the app save my draft?</summary><p>Draft text remains in the open page. It is not saved to an app database.</p></details>
               </section>
             </div>
             <section className="glass-panel demo-panel"><div><p className="eyebrow">DEMO VIDEO</p><h2>See the draft editor in action</h2><p>Add a YouTube or Vimeo link here when your walkthrough is ready.</p></div><div className="demo-placeholder" aria-label="Demo video placeholder">▶</div></section>
           </section>
-        ) : (
+        ) : activeScreen === 'learning' ? <LearningPanel /> : activeScreen === 'corrector' ? (
           <section className="secondary-screen query-screen" aria-labelledby="corrector-title">
             <section className="glass-panel corrector-panel">
-              <div className="screen-heading"><div><p className="eyebrow">QUERY CORRECTOR</p><h2 id="corrector-title">Correct spelling and grammar</h2><p>Paste any sentence or paragraph. AI will correct spelling, grammar, and punctuation while keeping the meaning.</p></div></div>
+              <div className="screen-heading"><div><p className="eyebrow">QUERY CORRECTOR</p><h2 id="corrector-title">Correct spelling and grammar</h2><p>Paste any sentence or paragraph. The built-in corrector checks common spelling and grammar issues. Review every change.</p></div></div>
               <label className="field corrector-field" htmlFor="correctorInput"><span>Text to correct</span>
                 <textarea id="correctorInput" className="cdm-textarea corrector-textarea" maxLength={3000} rows={9} value={correctorInput} onChange={(event)=>{setCorrectorInput(event.target.value);setCorrectorOutput('');setCorrectorStatus('');}} placeholder="Type or paste a sentence or paragraph (up to 3,000 characters)." />
               </label>
-              <p className="privacy-hint">Text is sent to Google Gemini for correction. Do not include information you are not allowed to share with that service.</p>
+              <p className="privacy-hint">Correction runs on this device. Optional local AI can be enabled in the Windows app.</p>
               <button className="primary-button corrector-button" type="button" onClick={handleCorrectQuery} disabled={isCorrecting}><span>{isCorrecting?'Correcting…':'Correct Spelling & Grammar'}</span><span aria-hidden="true">✧</span></button>
               <p className="status" role="status" aria-live="polite">{correctorStatus}</p>
               {correctorOutput && <section className="correction-result" aria-labelledby="corrected-query-title">
                 <div className="correction-columns"><div className="correction-column"><h3>Original</h3><div className="correction-text">{correctorInput}</div></div>
                   <div className="correction-column"><h3 id="corrected-query-title">Corrected text</h3><div className="correction-text corrected-text">{renderCorrectionDiff(correctorInput.trim(),correctorOutput)}</div></div></div>
-                <div className="corrector-actions"><button className="action-button" type="button" onClick={handleCopyCorrectedQuery}>Copy</button><button className="action-button use-draft-button" type="button" onClick={handleUseCorrectedQuery}>Use in Draft</button></div>
+                <label className="field" htmlFor="edit-correction"><span>Edit corrected text before saving</span><textarea id="edit-correction" className="cdm-textarea" value={correctorOutput} maxLength={3000} onChange={e => setCorrectorOutput(e.target.value)} /></label>
+                <div className="corrector-actions"><button className="action-button" type="button" onClick={() => {
+                  try { const m = readMemory(); writeMemory({ ...m, examples: [...m.examples.filter(e => e.original.toLowerCase() !== correctorInput.trim().toLowerCase()), { original: correctorInput.trim(), corrected: correctorOutput.trim() }] }); setCorrectorStatus('Example saved on this device.'); } catch { setCorrectorStatus('Could not save the example.'); }
+                }}>Save example</button><button className="action-button" type="button" onClick={handleCopyCorrectedQuery}>Copy</button><button className="action-button use-draft-button" type="button" onClick={handleUseCorrectedQuery}>Use in Draft</button></div>
               </section>}
             </section>
           </section>
-        )}
+        ) : null}
 
         <footer className="cdm-footer">L2 Online Mail Draft Creator <span>•</span> <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></footer>
       </main>

@@ -1,5 +1,3 @@
-@import "tailwindcss";
-
 :root {
   color-scheme: dark;
   --deep: #041e19;
@@ -801,3 +799,13 @@ button:focus-visible {
   .brand-dropdown { animation: none; }
   .brand-menu-button:hover, .menu-entry:hover { transform: none; }
 }
+
+[hidden] { display: none !important; }
+.learning-screen { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: 1.2rem; }
+.learning-screen .field { margin: 1rem 0; }
+.learning-screen details { margin: 1rem 0; color: var(--text, #e6fff4); }
+.learning-entry { display: flex; justify-content: space-between; align-items: center; gap: .7rem; padding: .6rem 0; overflow-wrap: anywhere; }
+.file-button { cursor: pointer; }
+.file-button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file-button:focus-within { outline: 2px solid #9cf4cc; }
+@media (max-width: 760px) { .learning-screen { grid-template-columns: 1fr; } }
