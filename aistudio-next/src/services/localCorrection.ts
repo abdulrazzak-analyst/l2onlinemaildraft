@@ -1,4 +1,5 @@
 import { readMemory } from './correctionMemory';
+import { bundledExamples, bundledWords } from '../data/l2Corrections';
 
 const replacements: Record<string, string> = {
   taht: 'that', teh: 'the', thier: 'their', recieve: 'receive', recieved: 'received',
@@ -29,6 +30,16 @@ function distance(a: string, b: string): number {
   return row[b.length];
 }
 function escapeRegex(s: string) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function exampleKey(text: string): string {
+  return text.trim().toLowerCase().replace(/[.!?]+$/, '').trim();
+}
+const bundledLookup = new Map(bundledExamples.map(e => [exampleKey(e.original), e.corrected]));
+function bundledMatch(text: string): string | undefined {
+  const corrected = bundledLookup.get(exampleKey(text));
+  if (!corrected) return undefined;
+  const ending = text.trim().match(/[.!?]+$/)?.[0];
+  return ending && !/[.!?]$/.test(corrected) ? corrected + ending : corrected;
+}
 function grammar(text: string): string {
   return text
     .replace(/\b(i)\b/g, 'I')
@@ -55,16 +66,26 @@ function grammar(text: string): string {
 export async function correctText(input: string, sentenceEnd = false): Promise<string> {
   const memory = readMemory();
   let text = input.trim();
+  const savedExact = memory.examples.find(e => text.toLowerCase() === e.original.toLowerCase());
+  if (savedExact) return savedExact.corrected;
+  const bundledExact = bundledMatch(text);
+  if (bundledExact) return sentenceEnd && /[A-Za-z]$/.test(bundledExact) && /\s/.test(bundledExact) ? bundledExact + '.' : bundledExact;
   for (const e of [...memory.examples].sort((a,b) => b.original.length-a.original.length)) {
     if (text.toLowerCase() === e.original.toLowerCase()) return e.corrected;
     if (e.original.length >= 3) text = text.replace(new RegExp('(?<![\\p{L}\\p{N}])' + escapeRegex(e.original) + '(?![\\p{L}\\p{N}])', 'giu'), () => e.corrected);
   }
+  text = text.replace(/[^.!?\n]+(?:[.!?]+(?=\s|$)|(?=\n|$))/g, segment => {
+    const parts = segment.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if (!parts) return segment;
+    const corrected = bundledMatch(parts[2]);
+    return corrected ? parts[1] + corrected + parts[3] : segment;
+  });
   let spell: Awaited<NonNullable<typeof dictionary>> | undefined;
   try {
     const wordsKey = JSON.stringify(memory.words);
     if (!dictionary || wordsKey !== dictionaryWords) {
       dictionaryWords = wordsKey;
-      dictionary = import('./localDictionary').then(m => m.createDictionary([...protectedWords, ...memory.words]));
+      dictionary = import('./localDictionary').then(m => m.createDictionary([...protectedWords, ...bundledWords, ...memory.words]));
     }
     spell = await dictionary;
   } catch { /* The built-in corrections still work if the dictionary cannot load. */ }
